@@ -33,5 +33,8 @@ Rules:
 - `subscriptions: 0` / no lead-push webhook is **normal for most clients**. It's FIX only when the
   client was expected to sync. Ask if you don't know.
 - Enabling a webhook is human-gated by design: there is no tool for it. Point at the admin UI.
+- A subscription with missing or failing deliveries: `admin_backfill_status { subscription_id }`
+  is read-only and fine to run here. The fix is `admin_backfill_subscription` (dry run first) —
+  name it, don't run it.
 - Don't run any write tool from this skill. List the fix, name the tool or screen, and stop.
 - Dates absolute (`2026-10-08`), never "last week".

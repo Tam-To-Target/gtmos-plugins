@@ -52,6 +52,8 @@ server-side; you don't need to filter, and you cannot see past it.
 | DNC status | `dnc_check_batch` (≤1,000/call); `dnc_check` only for a single record |
 
 Loading leads → use the `load-leads` skill. Checking, adding or importing DNC → use the `dnc` skill.
+
+**"Is this list safe to load?" with `no_dnc_data` (or a check that could not run) → the list is HELD (D-046).** Don't hand it over or say it's fine. It is released only by an explicit "no DNC check" yes from **Kai or Javier** in the request's Slack thread, recorded as an audit line (who, thread link, UTC time, client, list, rows). The `dnc` skill has the exact wording.
 A multi-call data pull (a month of calls, every transcript for a campaign) → delegate to the
 `gtmos-analyst` agent so the raw rows stay out of this conversation.
 

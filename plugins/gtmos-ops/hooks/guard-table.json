@@ -3,18 +3,23 @@
   "guard": [
     "admin_approve_retention_batch",
     "admin_cancel_retention_batch",
+    "admin_create_erase_plan",
+    "admin_set_client_retention",
     "admin_create_webhook",
     "admin_disable_webhook",
     "admin_invite_client_user",
     "admin_link_handoff_target",
     "admin_purge_dnc",
     "admin_resend_user_invite",
+    "admin_resend_meeting_survey",
     "admin_set_slack_channel",
     "admin_set_slack_notification",
     "admin_set_starbridge_api_key",
     "admin_set_temporary_password",
     "admin_test_fire_webhook",
+    "admin_backfill_subscription",
     "admin_update_client",
+    "admin_promote_salesforce",
     "admin_update_client_settings",
     "admin_assign_leads_to_account",
     "admin_create_and_assign_account",
@@ -27,6 +32,8 @@
     "admin_merge_leads",
     "admin_populate_accounts",
     "admin_remove_dnc_entry",
+    "admin_upsert_salesforce_dnc_source",
+    "admin_sync_salesforce_dnc_source",
     "admin_retry_lead_push",
     "admin_sync_dnc",
     "admin_upload_accounts_csv",
@@ -36,7 +43,10 @@
     "migrate_enrollments",
     "unenroll_leads",
     "reassign_lead_owner",
-    "admin_import_dial_list"
+    "admin_import_dial_list",
+    "admin_remove_list_import_leads",
+    "admin_transition_gtm_campaign",
+    "admin_review_spoken_dnc_detection"
   ],
   "pass": [
     "admin_add_dnc_entry",
@@ -48,6 +58,9 @@
     "admin_upsert_dnc_source",
     "admin_upsert_lead",
     "admin_cancel_list_import",
-    "admin_upsert_list_profile"
+    "admin_upsert_list_profile",
+    "admin_create_gtm_campaign",
+    "admin_update_gtm_campaign",
+    "admin_add_gtm_campaign_comment"
   ]
 }

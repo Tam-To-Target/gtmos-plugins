@@ -26,7 +26,7 @@ stored in your OS keychain. Change it later with `/plugin configure gtmos-ops@gt
 |---|---|
 | `gtmos` MCP server | `/api/mcp/ops`, authenticated with your token |
 | `gtmos-client` skill | Answers any question about a client's calls, emails, replies, meetings, leads, DNC |
-| `load-leads` skill | Dial lists as one job (`admin_import_dial_list`: preview → approve → result), saved per-client profiles |
+| `load-leads` skill | Dial lists as one job (`admin_import_dial_list`: preview → approve → result), saved per-client profiles, and removing contacts loaded by mistake (`admin_remove_list_import_leads`) |
 | `dnc` skill | Batch DNC checks (1,000/call), source audit, add/import/remove |
 | `call-review` skill | Objections, coaching points and conversion from transcripts |
 | `client-ops-check` skill | Superadmin health check of one client's wiring (read-only) |
@@ -48,6 +48,11 @@ or `claude plugin update` will report "already at the latest version" and keep t
 
 | Version | Date | Change |
 |---|---|---|
+| 1.0.13 | 2026-12-03 | `load-leads`: remove contacts loaded by mistake from a list's calling cadence (`admin_remove_list_import_leads`, dry run first; guarded); a GTM-write token can also `unenroll_leads` (D-069) |
+| 1.0.9 | 2026-11-10 | write guard: `admin_backfill_subscription` asks before a live (non-dry-run) call; `client-ops-check` points at `admin_backfill_status` for delivery gaps |
+| 1.0.8 | 2026-11-10 | `dnc`: block a whole school/district by NCES ID or Starbridge buyer ID (dry run first, say whether the client enforces); `load-leads`: `matched_on: "account"` (doc 90) |
+| 1.0.7 | 2026-10-28 | write guard: `admin_set_client_retention` and `admin_create_erase_plan` (doc 57) ask before a live call |
+| 1.0.4 | 2026-10-14 | `dnc`, `gtmos-client`, `load-leads`: a list with no DNC data is HELD until Kai or Javier approve "no DNC check" in the Slack thread, recorded as an audit line (D-046) |
 | 1.0.3 | 2026-10-09 | `load-leads`: lists go through `admin_import_dial_list` (doc 81) — one job, profiles, extensions, enrollment |
 | 1.0.2 | 2026-10-09 | Published in the public `Tam-To-Target/gtmos-plugins` marketplace (no GitHub login needed); example client names made generic |
 | 1.0.1 | 2026-10-08 | `load-leads`: 15 leads per call (the 50 cap was reverted), real-write timing |

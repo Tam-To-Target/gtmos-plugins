@@ -1,6 +1,6 @@
 ---
 name: load-leads
-description: Load leads into GTMOS (and from there into the client's CRM) through the gtmos MCP server's admin_create_leads batch tool. Use when a GTM engineer wants to push, load, import or upload a list, CSV or set of contacts for a client ("load these 400 leads into Acme", "push this CSV to Globex's HubSpot", "add these prospects to the Naviance campaign"). Covers the dry run, attribution rules, lead_origin convention and how to read the results without crying wolf.
+description: Load leads into GTMOS (and from there into the client's CRM) through the gtmos MCP server's admin_create_leads batch tool, and take contacts loaded by mistake back out of the calling list. Use when a GTM engineer wants to push, load, import or upload a list, CSV or set of contacts for a client ("load these 400 leads into Acme", "push this CSV to Globex's HubSpot", "add these prospects to the Naviance campaign"), or to remove or undo contacts from an upload ("remove these 3 from yesterday's Acme list", "that list was wrong, pull it"). Covers the dry run, attribution rules, lead_origin convention and how to read the results without crying wolf.
 argument-hint: "[client] [file]"
 ---
 
@@ -29,6 +29,38 @@ kept), `check_dnc`.
 
 A GTM-write token can enroll (D-039), into cadences of the clients it can see. If enrollment comes
 back skipped, the reason says why (e.g. a read-only token); the leads are loaded either way.
+
+**Removing contacts loaded by mistake → `admin_remove_list_import_leads`.** It takes the chosen
+leads out of the cadence the import enrolled them in and cancels their open call tasks, so no SDR
+dials them. Calls already made stay, and so do the lead records (they may already be in the CRM).
+A lead that was already in that cadence before the import, or is in another cadence, is not touched.
+
+1. Find the job: `get_list_import { client_id }` lists recent imports. Pick it by file name and
+   date, and confirm with the engineer if there is more than one candidate.
+2. Preview (`dry_run` defaults to true): `{ job_id, emails: [...] }`, or `rows: [...]` (file row
+   numbers, header = 1), or `lead_ids`, or `all: true` for a whole list loaded by mistake. Use
+   exactly one of them.
+3. Show `would_remove`, `open_tasks_to_cancel` and anything it won't touch (`not_in_this_import`,
+   `not_enrolled_by_this_import`, `already_exited_or_completed`). Get a yes, then re-send the same
+   call with `dry_run: false`. The plugin's guard asks too.
+4. The job must have finished. If it is still running, `admin_cancel_list_import` first.
+
+Wrong data on a contact that should stay (a bad phone, the wrong name)? Fix the lead
+(`admin_upsert_lead`); don't remove it. For a lead that was not loaded by an import, use
+`unenroll_leads { id: <sequence_id>, lead_ids }`, which a GTM-write token can call too. If a contact
+must never be called again, that is DNC (the `dnc` skill), not removal.
+
+**Which cadence.** Every client has a published default call sequence, "<Client> - 7 Dial
+Cadence", which GTMOS creates together with the client (7 dials on business days 1,3,5,6,8,11,15).
+`list_sequences { client_id, status: "active" }` and pass its id as `enroll.sequence_id`. If there
+are several, ask which one; never invent one.
+
+**Leads already in GTMOS → `enroll_leads`** (no file needed): find the lead ids (`list_leads`,
+for example by campaign), then `enroll_leads { id: <sequence_id>, lead_ids, auto_round_robin: true }`.
+It is a dry run by default. Show the `would_enroll` / `skipped_*` counts and the per-SDR
+`distribution_preview`, get a go-ahead, then re-send with `dry_run: false`. It takes up to 2,000 ids
+per call. Owned leads stay with their owner, and each company stays with one SDR. It refuses
+DNC leads, leads already enrolled, and clients with zero DNC sources, and it names every refusal.
 
 **A few leads, or a CRM-only push** still go through **`admin_create_leads`**: up to 15 per call,
 one client per call, ~3s per lead. The rules below apply to both paths.
@@ -95,8 +127,8 @@ statuses.
 |---|---|
 | `queued`, `subscriptions: 0` | Stored in GTMOS; CRM delivery isn't wired for this client. Normal for most clients. |
 | `pending` | Held: no CRM connected or its grant is inactive. Kept intact for a later backfill. |
-| `do_not_contact` | Suppressed by DNC. `matched_on: "domain"` means the whole company is blocked. |
-| `no_dnc_data` | The **client** has zero DNC sources. The lead **is stored**; only the push is held. Fix is a DNC source (see the `dnc` skill), then replay with `admin_leads_backfill` (dry run first). Never re-send. |
+| `do_not_contact` | Suppressed by DNC. `matched_on: "domain"` means the whole company is blocked; `matched_on: "account"` means the lead's school/district is on the client's DNC (only when the client enforces account DNC). |
+| `no_dnc_data` | The **client** has zero DNC sources. The lead **is stored**; only the push is held. Fix is a DNC source (see the `dnc` skill), then replay with `admin_leads_backfill` (dry run first). Never re-send. A "no DNC check" approval (D-046) does not release a push; only a source does. |
 | `created: false` | An idempotent update of someone already known. |
 | `duplicate_in_batch` | A later row with the same email (or phone + name) as an earlier one. |
 
